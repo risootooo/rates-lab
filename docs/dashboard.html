@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rates Lab -- Treasury Curve 2026-11-03</title>
+<style>
+body{background:#0e1116;color:#dfe3ea;font-family:Georgia,serif;margin:0;padding:28px;}
+h1{font-size:26px;margin:0 0 4px} h2{color:#e0a458;font-size:18px;margin-top:30px}
+.sub{color:#8b93a3} .cards{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0}
+.card{background:#161a21;border:1px solid #2a2f3a;border-radius:8px;padding:14px 16px;min-width:200px;flex:1}
+.card b{font-size:20px;display:block;color:#fff} table{border-collapse:collapse}
+td,th{border:1px solid #2a2f3a;padding:5px 10px;text-align:right} th{color:#e0a458}
+svg{background:#12151c;border:1px solid #2a2f3a;border-radius:8px;max-width:100%}
+.note{color:#8b93a3;font-size:13px;max-width:820px;line-height:1.5}
+</style></head><body>
+<h1>Rates Lab -- interest-rate derivatives from scratch</h1>
+<p class="sub">Real U.S. Treasury par-yield curve, 2026-11-03 (official Treasury Resource Center data).
+All numbers reproduced by <code>python main.py</code>; vol inputs are labelled ASSUMPTIONS.</p>
+
+<div class="cards">
+<div class="card">10y par / zero<b>4.95% / 4.93%</b></div>
+<div class="card">10y swap par rate<b>4.950%</b></div>
+<div class="card">10y swap DV01 (per 100)<b>0.0799</b></div>
+<div class="card">Curve PCA (709 daily changes)<b>79.8 / 10.1 / 3.6%</b>level / slope / curvature</div>
+</div>
+
+<h2>Case A -- par curve vs bootstrapped zero curve</h2>
+<svg viewBox="0 0 760 240" xmlns="http://www.w3.org/2000/svg">
+<line x1="46" y1="214.0" x2="746" y2="214.0" stroke="#2a2f3a"/><text x="2" y="218.0" fill="#8b93a3" font-size="10">3.9</text>
+<line x1="46" y1="117.0" x2="746" y2="117.0" stroke="#2a2f3a"/><text x="2" y="121.0" fill="#8b93a3" font-size="10">4.7</text>
+<line x1="46" y1="20.0" x2="746" y2="20.0" stroke="#2a2f3a"/><text x="2" y="24.0" fill="#8b93a3" font-size="10">5.5</text>
+<path d="M46.0,203.5 L47.9,189.0 L49.9,181.7 L51.8,185.3 L55.7,175.7 L67.4,158.8 L90.8,133.4 L114.2,124.9 L161.0,117.7 L207.8,106.8 L278.0,92.3 L512.0,44.0 L746.0,47.6" fill="none" stroke="#e0a458" stroke-width="2"/>
+<path d="M46.0,204.3 L47.9,190.7 L49.9,184.4 L51.8,188.8 L55.7,181.1 L67.4,170.1 L90.8,138.9 L114.2,130.5 L161.0,123.3 L207.8,111.5 L278.0,95.2 L512.0,33.1 L746.0,46.4" fill="none" stroke="#57b6e0" stroke-width="2"/>
+<path d="M46.0,204.3 L47.9,190.7 L49.9,184.4 L51.8,188.8 L55.7,181.1 L67.4,170.1 L90.8,138.9 L114.2,130.5 L161.0,123.3 L207.8,111.5 L278.0,95.2 L512.0,33.1 L746.0,46.4" fill="none" stroke="#7ee08a" stroke-width="2"/>
+<text x="46" y="234" fill="#8b93a3" font-size="10">tenor (years) ->, yield %</text></svg><p class="sub"><span style="color:#e0a458">&#9632;</span> Par yield &nbsp; <span style="color:#57b6e0">&#9632;</span> Zero (log-linear DF) &nbsp; <span style="color:#7ee08a">&#9632;</span> Zero (cubic spline)</p>
+<table><tr><th>Tenor</th><th>Par %</th><th>Zero %</th><th>Zero (cubic) %</th><th>DF</th></tr><tr><td>1 Mo</td><td>4.03</td><td>4.023</td><td>4.023</td><td>0.9967</td></tr>
+<tr><td>2 Mo</td><td>4.15</td><td>4.136</td><td>4.136</td><td>0.9931</td></tr>
+<tr><td>3 Mo</td><td>4.21</td><td>4.188</td><td>4.188</td><td>0.9896</td></tr>
+<tr><td>4 Mo</td><td>4.18</td><td>4.151</td><td>4.151</td><td>0.9863</td></tr>
+<tr><td>6 Mo</td><td>4.26</td><td>4.215</td><td>4.215</td><td>0.9791</td></tr>
+<tr><td>1 Yr</td><td>4.40</td><td>4.306</td><td>4.306</td><td>0.9579</td></tr>
+<tr><td>2 Yr</td><td>4.61</td><td>4.564</td><td>4.564</td><td>0.9128</td></tr>
+<tr><td>3 Yr</td><td>4.68</td><td>4.634</td><td>4.634</td><td>0.8702</td></tr>
+<tr><td>5 Yr</td><td>4.74</td><td>4.694</td><td>4.694</td><td>0.7908</td></tr>
+<tr><td>7 Yr</td><td>4.83</td><td>4.791</td><td>4.791</td><td>0.7151</td></tr>
+<tr><td>10 Yr</td><td>4.95</td><td>4.926</td><td>4.926</td><td>0.6110</td></tr>
+<tr><td>20 Yr</td><td>5.35</td><td>5.440</td><td>5.440</td><td>0.3369</td></tr>
+<tr><td>30 Yr</td><td>5.32</td><td>5.330</td><td>5.330</td><td>0.2021</td></tr></table>
+<p class="note">2s10s: par +34bp, zero +36bp.
+Seasoned 10y payer swap struck at 4.00% is worth +7.465 per 100 notional.
+Minimum forward rate on the curve: log-linear 4.24%, cubic 4.24% -- no negative forwards under either interpolation on this curve.
+5y cap, K=4.50%, vol 15% (ASSUMPTION): 2.257 per 100.</p>
+
+<h2>Case A -- 10y swap key-rate DV01 ladder (per 100 notional, +1bp hat bumps)</h2>
+<svg viewBox="0 0 760 193" xmlns="http://www.w3.org/2000/svg">
+<line x1="380" y1="0" x2="380" y2="189" stroke="#2a2f3a"/>
+<text x="4" y="15" fill="#c8cdd8" font-size="11">0.5y</text><rect x="380.0" y="4" width="0.5" height="13" fill="#e0a458"/><text x="386.5" y="15" fill="#8b93a3" font-size="10">0.0001</text>
+<text x="4" y="36" fill="#c8cdd8" font-size="11">1y</text><rect x="380.0" y="25" width="1.5" height="13" fill="#e0a458"/><text x="387.5" y="36" fill="#8b93a3" font-size="10">0.0004</text>
+<text x="4" y="57" fill="#c8cdd8" font-size="11">2y</text><rect x="380.0" y="46" width="3.9" height="13" fill="#e0a458"/><text x="389.9" y="57" fill="#8b93a3" font-size="10">0.0009</text>
+<text x="4" y="78" fill="#c8cdd8" font-size="11">3y</text><rect x="380.0" y="67" width="8.3" height="13" fill="#e0a458"/><text x="394.3" y="78" fill="#8b93a3" font-size="10">0.0019</text>
+<text x="4" y="99" fill="#c8cdd8" font-size="11">5y</text><rect x="380.0" y="88" width="17.0" height="13" fill="#e0a458"/><text x="403.0" y="99" fill="#8b93a3" font-size="10">0.0039</text>
+<text x="4" y="120" fill="#c8cdd8" font-size="11">7y</text><rect x="380.0" y="109" width="26.5" height="13" fill="#e0a458"/><text x="412.5" y="120" fill="#8b93a3" font-size="10">0.0061</text>
+<text x="4" y="141" fill="#c8cdd8" font-size="11">10y</text><rect x="380.0" y="130" width="290.0" height="13" fill="#e0a458"/><text x="676.0" y="141" fill="#8b93a3" font-size="10">0.0666</text>
+<text x="4" y="162" fill="#c8cdd8" font-size="11">20y</text><rect x="380.0" y="151" width="0.0" height="13" fill="#e0a458"/><text x="386.0" y="162" fill="#8b93a3" font-size="10">0.0000</text>
+<text x="4" y="183" fill="#c8cdd8" font-size="11">30y</text><rect x="380.0" y="172" width="0.0" height="13" fill="#e0a458"/><text x="386.0" y="183" fill="#8b93a3" font-size="10">0.0000</text></svg>
+<p class="note">Buckets sum to the parallel DV01 (0.0799). The terminal bucket dominates:
+with a sparse pillar grid and a telescoping floating leg, most of a 10y swap's rate sensitivity is carried
+by the final discount factor -- which is exactly why desks look at the whole ladder, not one number.</p>
+
+<h2>Case B -- swaption: Black-76 vs Hull-White (1y into 10y, forward 5.11%)</h2>
+<div class="cards">
+<div class="card">Black-76 ATM (vol 15% ASSUMPTION)<b>2.285</b>per 100</div>
+<div class="card">Hull-White ATM (sigma calibrated: 96bp, a=0.05)<b>2.284</b>per 100</div>
+<div class="card">OTM K=5.61%: Black vs HW<b>0.976 vs 0.894</b>-8.3% -- the normal-model smile is flatter</div>
+</div>
+
+<h2>Case C -- curve PCA on real history + what a level-only hedge misses</h2>
+<svg viewBox="0 0 760 67" xmlns="http://www.w3.org/2000/svg">
+<line x1="380" y1="0" x2="380" y2="63" stroke="#2a2f3a"/>
+<text x="4" y="15" fill="#c8cdd8" font-size="11">PC1 (level)</text><rect x="380.0" y="4" width="290.0" height="13" fill="#57b6e0"/><text x="676.0" y="15" fill="#8b93a3" font-size="10">79.8%</text>
+<text x="4" y="36" fill="#c8cdd8" font-size="11">PC2 (slope)</text><rect x="380.0" y="25" width="36.9" height="13" fill="#57b6e0"/><text x="422.9" y="36" fill="#8b93a3" font-size="10">10.1%</text>
+<text x="4" y="57" fill="#c8cdd8" font-size="11">PC3 (curvature)</text><rect x="380.0" y="46" width="13.1" height="13" fill="#57b6e0"/><text x="399.1" y="57" fill="#8b93a3" font-size="10">3.6%</text></svg>
+<p class="note">Hedging the 10y swap's DV01 with 2y swaps alone needs a 4.13x notional ratio and
+drives net parallel DV01 to +0.0000 per 100 -- but leaves a gross key-rate residual of
+0.157 per 100 (vs 0.080 unhedged). A 1bp 2s10s steepening twist moves the
+'hedged' book by +0.144 per 100 notional.</p>
+<h3>Residual key-rate DV01 after the 2y-only hedge (per 100)</h3>
+<svg viewBox="0 0 760 193" xmlns="http://www.w3.org/2000/svg">
+<line x1="380" y1="0" x2="380" y2="189" stroke="#2a2f3a"/>
+<text x="4" y="15" fill="#c8cdd8" font-size="11">0.5y</text><rect x="378.7" y="4" width="1.3" height="13" fill="#e05758"/><text x="334.7" y="15" fill="#8b93a3" font-size="10">-0.0003</text>
+<text x="4" y="36" fill="#c8cdd8" font-size="11">1y</text><rect x="376.2" y="25" width="3.8" height="13" fill="#e05758"/><text x="332.2" y="36" fill="#8b93a3" font-size="10">-0.0010</text>
+<text x="4" y="57" fill="#c8cdd8" font-size="11">2y</text><rect x="90.0" y="46" width="290.0" height="13" fill="#e05758"/><text x="46.0" y="57" fill="#8b93a3" font-size="10">-0.0772</text>
+<text x="4" y="78" fill="#c8cdd8" font-size="11">3y</text><rect x="380.0" y="67" width="7.2" height="13" fill="#e05758"/><text x="393.2" y="78" fill="#8b93a3" font-size="10">0.0019</text>
+<text x="4" y="99" fill="#c8cdd8" font-size="11">5y</text><rect x="380.0" y="88" width="14.7" height="13" fill="#e05758"/><text x="400.7" y="99" fill="#8b93a3" font-size="10">0.0039</text>
+<text x="4" y="120" fill="#c8cdd8" font-size="11">7y</text><rect x="380.0" y="109" width="22.9" height="13" fill="#e05758"/><text x="408.9" y="120" fill="#8b93a3" font-size="10">0.0061</text>
+<text x="4" y="141" fill="#c8cdd8" font-size="11">10y</text><rect x="380.0" y="130" width="250.3" height="13" fill="#e05758"/><text x="636.3" y="141" fill="#8b93a3" font-size="10">0.0666</text>
+<text x="4" y="162" fill="#c8cdd8" font-size="11">20y</text><rect x="380.0" y="151" width="0.0" height="13" fill="#e05758"/><text x="386.0" y="162" fill="#8b93a3" font-size="10">0.0000</text>
+<text x="4" y="183" fill="#c8cdd8" font-size="11">30y</text><rect x="380.0" y="172" width="0.0" height="13" fill="#e05758"/><text x="386.0" y="183" fill="#8b93a3" font-size="10">0.0000</text></svg>
+<p class="note">Research/educational work on public data. Not investment advice.</p>
+</body></html>

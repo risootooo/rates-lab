@@ -172,6 +172,42 @@ def test_caplet_floorlet_parity(curve):
     assert lhs == pytest.approx(rhs, abs=1e-12)
 
 
+def test_floor_equals_sum_of_floorlets(curve):
+    c, _ = curve
+    times = swaps.payment_times(0, 5, 0.25)
+    prev = np.concatenate([[0.0], times[:-1]])
+    manual = sum(caps.black_floorlet(c, s, e, 0.045, 0.15, 1.0) for s, e in zip(prev, times))
+    assert caps.floor_price(c, 0, 5, 0.045, 0.15) == pytest.approx(manual, rel=1e-12)
+
+
+def test_cap_floor_parity_portfolio(curve):
+    c, _ = curve
+    strike = 0.045
+    times = swaps.payment_times(0, 5, 0.25)
+    prev = np.concatenate([[0.0], times[:-1]])
+    rhs = sum(
+        (e - s) * c.discount(e) * (c.simple_forward(s, e) - strike)
+        for s, e in zip(prev, times)
+    )
+    lhs = caps.cap_price(c, 0, 5, strike, 0.15) - caps.floor_price(c, 0, 5, strike, 0.15)
+    assert lhs == pytest.approx(rhs, abs=1e-12)
+
+
+def test_floor_price_increases_with_vol_and_zero_vol_intrinsic(curve):
+    c, _ = curve
+    p10 = caps.floor_price(c, 0, 5, 0.045, 0.10)
+    p20 = caps.floor_price(c, 0, 5, 0.045, 0.20)
+    assert 0 < p10 < p20
+    # Zero vol collapses each floorlet to its discounted intrinsic value
+    times = swaps.payment_times(0, 5, 0.25)
+    prev = np.concatenate([[0.0], times[:-1]])
+    intrinsic = sum(
+        (e - s) * c.discount(e) * max(0.045 - c.simple_forward(s, e), 0.0)
+        for s, e in zip(prev, times)
+    )
+    assert caps.floor_price(c, 0, 5, 0.045, 0.0) == pytest.approx(intrinsic, rel=1e-12)
+
+
 # ---------------------------------------------------------------- dynamics
 def test_pca_variance_sums_to_one(hist):
     pca = curve_pca(hist, list(TENOR_YEARS.keys()))

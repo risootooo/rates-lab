@@ -1,6 +1,6 @@
 # Rates Lab
 
-![Python](https://img.shields.io/badge/Python-3.12-blue) ![Tests](https://img.shields.io/badge/tests-21%20passed-brightgreen) ![Data](https://img.shields.io/badge/data-U.S.%20Treasury%20official-orange) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Tests](https://img.shields.io/badge/tests-24%20passed-brightgreen) ![Data](https://img.shields.io/badge/data-U.S.%20Treasury%20official-orange) ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 **Yield-curve construction and interest-rate derivatives — swaps, swaptions and caps — built from scratch on the real U.S. Treasury curve.** Interest rates are the largest derivatives market on earth; this is the rates desk's core toolkit, with no pricing library anywhere in the stack: the bootstrap, the swap pricer, Black-76, a curve-calibrated Hull-White Monte Carlo, and curve PCA are all implemented here and cross-checked against each other.
 
@@ -33,7 +33,7 @@ main.py        prints Cases A/B/C and writes docs/results.json
 scripts/       fetch_data.py (official Treasury fetch) · build_docs.py (dashboard/cases)
 docs/          CASES.md · dashboard.html (self-contained, zero external refs) · results.json
 data/          raw Treasury CSV (710 curves) + FRED cross-check + PROVENANCE.md
-tests/         21 tests -- bootstrap repricing to 1e-8, payer/receiver parity,
+tests/         24 tests -- bootstrap repricing to 1e-8, payer/receiver parity,
                HW bond price at t=0, Black-vs-HW agreement, PCA identities, hedge residuals
 ```
 
@@ -72,7 +72,7 @@ Official U.S. Treasury Daily Par Yield Curve Rates (Resource Center), fetched 20
 ```bash
 pip install -r requirements.txt
 python main.py                 # Cases A/B/C + docs/results.json
-python -m pytest tests -q      # 21 tests
+python -m pytest tests -q      # 24 tests
 python scripts/build_docs.py   # regenerate dashboard + cases from results
 ```
 

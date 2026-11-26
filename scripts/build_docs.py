@@ -13,10 +13,18 @@ PCA, H = C["pca"], C["hedge_2y_vs_10y_per100"]
 def line_chart(series, w=760, h=240, ymin=None, ymax=None, ylab=""):
     """series: list of (label, [(x,y),...], color)"""
     pts_all = [p for _, pts, _ in series for p in pts]
+    if not pts_all:
+        svg = (f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">'
+               f'<text x="46" y="{h // 2}" fill="#8b93a3" font-size="12">No data</text></svg>')
+        return svg, ""
     xs = [p[0] for p in pts_all]; ys = [p[1] for p in pts_all]
     ymin = min(ys) * 0.98 if ymin is None else ymin
     ymax = max(ys) * 1.02 if ymax is None else ymax
+    if ymax <= ymin:  # flat series (e.g. all zeros): give the y scale a height
+        ymin -= 0.5; ymax += 0.5
     xmin, xmax = min(xs), max(xs)
+    if xmax <= xmin:  # a single x value: give the x scale a width
+        xmin -= 0.5; xmax += 0.5
     def X(x): return 46 + (x - xmin) / (xmax - xmin) * (w - 60)
     def Y(y): return h - 26 - (y - ymin) / (ymax - ymin) * (h - 46)
     out = [f'<svg viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">']
@@ -32,6 +40,9 @@ def line_chart(series, w=760, h=240, ymin=None, ymax=None, ylab=""):
 
 
 def bars(items, w=760, row_h=21, color="#e0a458", fmt="{:.4f}"):
+    if not items:
+        return (f'<svg viewBox="0 0 {w} {row_h + 4}" xmlns="http://www.w3.org/2000/svg">'
+                f'<text x="4" y="15" fill="#8b93a3" font-size="11">No data</text></svg>')
     mx = max(abs(v) for _, v in items) or 1.0
     mid = w // 2
     out = [f'<svg viewBox="0 0 {w} {row_h*len(items)+4}" xmlns="http://www.w3.org/2000/svg">']
